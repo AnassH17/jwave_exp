@@ -1,0 +1,8 @@
+{
+  "01_point_target": ["baseline"],
+  "02_two_targets": ["lateral_0p8mm", "lateral_1p6mm", "lateral_3p2mm", "axial_0p8mm"],
+  "03_noise": ["clean", "snr_20db", "snr_10db", "snr_0db", "snr_minus10db"],
+  "04_sound_speed": ["assumed_1450", "assumed_1500", "assumed_1540", "assumed_1580", "assumed_1630"],
+  "05_probe_and_transmits": ["elements_9", "elements_25", "angles_3"],
+  "06_grid_resolution": ["dx_0p30mm", "dx_0p20mm", "dx_0p15mm"]
+}
