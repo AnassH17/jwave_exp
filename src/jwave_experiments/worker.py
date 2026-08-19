@@ -30,7 +30,7 @@ def run_worker(python: Path, *args: str) -> None:
     env.setdefault("JAX_PLATFORMS", "cpu")
     try:
         subprocess.run(
-            [str(python.resolve()), "-m", "jwave_experiments.worker_main", *args],
+            [str(python.absolute()), "-m", "jwave_experiments.worker_main", *args],
             env=env, check=True,
         )
     except FileNotFoundError as exc:
