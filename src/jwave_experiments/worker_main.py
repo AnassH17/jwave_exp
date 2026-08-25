@@ -29,10 +29,15 @@ def simulate_jobs(root: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["simulate"])
+    parser.add_argument("command", choices=["simulate", "gradient"])
     parser.add_argument("path", type=Path)
     args = parser.parse_args()
-    simulate_jobs(args.path)
+    if args.command == "simulate":
+        simulate_jobs(args.path)
+    else:
+        from .gradient import run_gradient
+
+        run_gradient(args.path)
 
 
 if __name__ == "__main__":
