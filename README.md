@@ -58,6 +58,7 @@ The j-Wave-only gradient check writes `07_jwave_gradient/summary.json`.
 
 A positive RF lag means that j-Wave's trace occurs later. The lag search spans
 at most a carrier period and reports signed correlation at the selected lag.
+Correlation here is cosine similarity without mean subtraction.
 Image metrics use the original reconstructed grids. The plotted RF traces and
 images scale each output to its own peak. The JSON reports the gated RF RMS
 ratio separately. Simulation durations include any compilation and are reused
@@ -66,3 +67,5 @@ for cases that share an acquisition.
 See the [j-Wave source and examples](https://github.com/ucl-bug/jwave),
 [k-Wave Python documentation](https://k-wave-python.readthedocs.io/en/latest/),
 and [Zea file format](https://zea.readthedocs.io/en/latest/data-acquisition.html).
+
+See the [reference CPU comparison](RESULTS.md) for measured results.
