@@ -69,3 +69,27 @@ See the [j-Wave source and examples](https://github.com/ucl-bug/jwave),
 and [Zea file format](https://zea.readthedocs.io/en/latest/data-acquisition.html).
 
 See the [reference CPU comparison](RESULTS.md) for measured results.
+
+## Differentiable sound-speed calibration
+
+```bash
+.venv/bin/python -m jwave_experiments sos
+```
+
+The `sos` study fits one homogeneous sound speed from a known calibration
+reflector. Both solvers simulate a second reflector, which is held out of the
+fit and used to measure localization error before and after calibration.
+The study covers three true speeds and two noisy versions of the 1540 m/s
+acquisition for each solver.
+
+Zea demodulates the RF, applies differentiable time-of-flight correction and
+IQ phase rotation, and aligns the receive channels. The objective maximizes
+the coherent IQ power at the calibration location. A coarse speed grid selects
+a basin, which a gradient-based optimizer refines using JAX autodiff. The report
+compares that derivative with a central difference. This setup estimates one
+global speed from a known point in a synthetic scene. See the [Zea autofocusing tutorial](https://zea.readthedocs.io/en/latest/notebooks/pipeline/dbua_example.html).
+
+Results are saved under `results/08_zea_sound_speed/` as before-and-after
+images, loss curves, NumPy arrays, and JSON metrics. Use `--sos-config` to
+change the cases or search bounds. The study uses temporary Zea acquisitions
+for reconstruction.
