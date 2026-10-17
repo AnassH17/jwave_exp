@@ -85,7 +85,8 @@ acquisition for each solver.
 Zea demodulates the RF, applies differentiable time-of-flight correction and
 IQ phase rotation, and aligns the receive channels. The objective maximizes
 the coherent IQ power at the calibration location. A coarse speed grid selects
-a basin, which a gradient-based optimizer refines using JAX autodiff. The report
+a basin, which a gradient-based optimizer refines using JAX autodiff.
+A bounded scalar search handles gradient line-search stalls. The report
 compares that derivative with a central difference. This setup estimates one
 global speed from a known point in a synthetic scene. See the [Zea autofocusing tutorial](https://zea.readthedocs.io/en/latest/notebooks/pipeline/dbua_example.html).
 

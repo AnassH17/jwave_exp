@@ -40,3 +40,18 @@ def test_held_out_error_uses_only_the_target_neighborhood():
     assert result["x_mm"] == pytest.approx(0.0)
     assert result["z_mm"] == pytest.approx(12.5)
     assert result["error_mm"] == pytest.approx(0.5)
+
+
+def test_speed_fit_recovers_from_a_gradient_line_search_stall(monkeypatch):
+    from types import SimpleNamespace
+
+    import jwave_experiments.sos as sos
+
+    monkeypatch.setattr(sos, "make_focus_loss", lambda *_: lambda speed: (speed - 1537.0) ** 2)
+    monkeypatch.setattr(sos, "minimize", lambda *_, **__: SimpleNamespace(x=[0.0], success=False))
+    scene = Scene()
+    channels = ChannelData(np.ones((1, 1200, 25), dtype=np.float32), 40e6, scene, Transmit())
+    fit = fit_speed(channels, np.array([[0.0, 0.012]]))
+    assert fit.used_bounded_fallback
+    assert fit.converged
+    assert fit.speed_m_s == pytest.approx(1537.0, abs=0.1)

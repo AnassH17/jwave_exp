@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.optimize import minimize
+from scipy.optimize import minimize, minimize_scalar
 
 from kwave_experiments.simulation import ChannelData
 
@@ -20,6 +20,7 @@ class SpeedFit:
     finite_difference: float
     derivative_at_m_s: float
     converged: bool
+    used_bounded_fallback: bool
 
 
 def make_focus_loss(channels: ChannelData, landmark_xz_m: np.ndarray):
@@ -111,18 +112,28 @@ def fit_speed(
         bounds=[((limits[0] - seed) / 100, (limits[1] - seed) / 100)],
         callback=lambda x: steps.append(float(seed + 100 * x[0])),
     )
-    fitted = float(seed + 100 * fit.x[0])
-    measured_loss = evaluate(fitted)[0]
-    if measured_loss > losses[index]:
-        fitted, measured_loss = seed, float(losses[index])
+    gradient_fit = float(seed + 100 * fit.x[0])
+    candidates = [(seed, float(losses[index])), (gradient_fit, evaluate(gradient_fit)[0])]
+    converged = bool(fit.success)
+    used_fallback = not converged
+    if used_fallback:
+        # Linear interpolation can produce a kink when a delay crosses a sample.
+        polish = minimize_scalar(
+            lambda speed: evaluate(speed)[0], bounds=limits, method="bounded",
+            options={"xatol": 0.01},
+        )
+        steps.append(float(polish.x))
+        candidates.append((float(polish.x), float(polish.fun)))
+        converged = bool(polish.success)
+    fitted, measured_loss = min(candidates, key=lambda candidate: candidate[1])
 
-    derivative_at = float(np.clip(initial_m_s + 0.37, lower + 0.2, upper - 0.2))
-    epsilon = 0.1
+    epsilon = min(0.1, (upper - lower) / 8.0)
+    derivative_at = float(np.clip(initial_m_s + 0.37, lower + 2 * epsilon, upper - 2 * epsilon))
     derivative = evaluate(derivative_at)[1]
     central_difference = (
         evaluate(derivative_at + epsilon)[0] - evaluate(derivative_at - epsilon)[0]
     ) / (2 * epsilon)
     return SpeedFit(
         fitted, evaluate(initial_m_s)[0], measured_loss, speeds, losses, tuple(steps),
-        derivative, central_difference, derivative_at, bool(fit.success),
+        derivative, central_difference, derivative_at, converged, used_fallback,
     )

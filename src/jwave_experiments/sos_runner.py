@@ -127,6 +127,7 @@ def run_case(
         "gradient_relative_difference": abs(fit.autodiff - fit.finite_difference)
                                         / max(abs(fit.finite_difference), 1e-12),
         "optimizer_converged": fit.converged,
+        "used_bounded_fallback": fit.used_bounded_fallback,
     }
     write_json(folder / "calibration.json", report)
     print(f"{backend}/{case.name}: fitted {fit.speed_m_s:.1f} m/s (true {case.true_speed_m_s:.0f})",
